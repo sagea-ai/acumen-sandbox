@@ -1,0 +1,1 @@
+{"id": "code_exec_0", "domain": "code_execution", "goal": "Write a python script that prints 'Hello World', install a formatting package, and format the script.", "initial_state": {}, "available_tools": ["run_code", "run_tests", "read_file", "write_file", "install_package", "get_error_trace"], "success_condition": {}, "optimal_steps": 3, "difficulty": 1}

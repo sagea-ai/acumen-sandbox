@@ -1,0 +1,1 @@
+{"id": "enterprise_0", "domain": "enterprise", "goal": "Find all tasks assigned to yusuf and email a summary.", "initial_state": {}, "available_tools": ["create_task", "get_task", "update_task", "query_db", "retrieve_doc", "schedule_meeting", "send_email_stub"], "success_condition": {}, "optimal_steps": 4, "difficulty": 2}

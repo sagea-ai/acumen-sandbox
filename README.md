@@ -1,176 +1,61 @@
-# τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains
+# ACUMEN Sandbox
 
-**⚠️ WARNING: The tasks in this repo are not updated.** This repository contains outdated versions of the airline and retail tasks. Please use [τ³-bench](https://github.com/sierra-research/tau2-bench) for the latest fixed tasks and new domains.
+ACUMEN Sandbox is the agentic evaluation environment for the ACUMEN benchmark by SAGEA. This benchmark provides a safe and rigorous way to evaluate agent capabilities across multiple domains using comprehensive task specifications, mock APIs, and error injection capabilities.
 
-**❗News**: The [τ²-bench](https://github.com/sierra-research/tau2-bench) repository has been updated to [τ³-bench](https://github.com/sierra-research/tau2-bench), which includes a new `banking` domain, a `voice` evaluation modality, as well as fixes to the `airline` and `retail` domain tasks. Please navigate to the [τ³-bench repository](https://github.com/sierra-research/tau2-bench) to use the latest version of this benchmark.
+## Domains
 
----
+ACUMEN Sandbox includes four built-in domains:
 
-We propose $\tau$-bench, a benchmark emulating dynamic conversations between a user (simulated by language models) and a language agent provided with domain-specific API tools and policy guidelines.
+1. **Enterprise**: Standard enterprise workflow tasks with tools for managing tasks, databases, and communications (`create_task`, `get_task`, `update_task`, `query_db`, `retrieve_doc`, `schedule_meeting`, `send_email_stub`).
+2. **Code Execution**: Software development workflow tasks that utilize mock APIs for running and evaluating code (`run_code`, `run_tests`, `read_file`, `write_file`, `install_package`, `get_error_trace`).
+3. **Data Retrieval**: Data analysis and retrieval tasks providing mock databases and filters (`search_index`, `query_table`, `aggregate_results`, `filter_data`, `export_results`).
+4. **File Management**: File and document management tasks simulating complex file system operations (`list_files`, `read_file`, `write_file`, `move_file`, `compress_files`, `get_metadata`).
 
-## Leaderboard
+Each domain exposes these tools along with corresponding placeholder tasks.
 
-### Airline
+*Note: Official task specifications are not included in this public repository. Evaluation is conducted internally by SAGEA.*
 
-| Strategy       | Pass^1 | Pass^2 | Pass^3 | Pass^4 |
-| -------------- | ------ | ------ | ------ | ------ |
-| [TC (claude-3-5-sonnet-20241022)](https://www.anthropic.com/news/3-5-models-and-computer-use)      | **0.460**     | **0.326**     | **0.263**     | **0.225**     |
-| [TC (gpt-4o)](https://platform.openai.com/docs/guides/function-calling)     | 0.420     | 0.273     | 0.220     | 0.200     |
-| [TC (claude-3-5-sonnet-20240620)](https://docs.anthropic.com/en/docs/build-with-claude/tool-use)      | 0.360     | 0.224     | 0.169     | 0.139     |
-| [TC (mistral-large-2407)](https://docs.mistral.ai/capabilities/function_calling/)     | ??     | ??     | ??     | ??     |
-| [TC (gpt-4o-mini)](https://platform.openai.com/docs/guides/function-calling)     | 0.225     | 0.140     | 0.110     | 0.100     |
-| [Act](https://arxiv.org/abs/2210.03629) (gpt-4o)     | 0.365 | 0.217 | 0.160 | 0.140     |
-| [ReAct](https://arxiv.org/abs/2210.03629) (gpt-4o)     | 0.325 | 0.233 | 0.185 | 0.160     |
+## Features
 
-### Retail
+### Error Injection
+The sandbox includes an `ErrorInjector` system to evaluate agent resilience. It can randomly or deterministically inject errors into environment responses, such as `tool_failure`, `wrong_return_type`, `contradictory_output`, or `timeout_simulation`.
 
-| Strategy       | Pass^1 | Pass^2 | Pass^3 | Pass^4 |
-| -------------- | ------ | ------ | ------ | ------ |
-| [TC (claude-3-5-sonnet-20241022)](https://www.anthropic.com/news/3-5-models-and-computer-use)      | **0.692**     | **0.576**     | **0.509**     | **0.462**     |
-| [TC (gpt-4o)](https://platform.openai.com/docs/guides/function-calling)     | 0.604     | 0.491     | 0.430     | 0.383     |
-| [TC (claude-3-5-sonnet-20240620)](https://docs.anthropic.com/en/docs/build-with-claude/tool-use)      | 0.626     | 0.506     | 0.435     | 0.387     |
-| [TC (mistral-large-2407)](https://docs.mistral.ai/capabilities/function_calling/)     | ??     | ??     | ??     | ??     |
-| [TC (gpt-4o-mini)](https://platform.openai.com/docs/guides/function-calling)     | ??     | ??     | ??     | ??     |
-| [Act](https://arxiv.org/abs/2210.03629) (gpt-4o)     | ??     | ??     | ??     | ??     |
-| [ReAct](https://arxiv.org/abs/2210.03629) (gpt-4o)     | ??     | ??     | ??     | ??     |
+### Step Efficiency
+The `StepEfficiencyLogger` tracks all tool interactions. Once an agent concludes its task, an efficiency score is computed using the ratio of optimal to actual steps taken.
 
-*TC = `tool-calling` strategy (the function-calling strategy reported in the paper)
+### Evaluator and Scorer
+The environment utilizes an `evaluator.py` that handles agent interaction with tasks, validating success conditions upon completion. The `scorer.py` consolidates these results, outputting the comprehensive ACUMEN-A score based on the performance formula.
 
-## Setup
+## Task Schema
 
-1. Clone this repository:
-
-```bash
-git clone https://github.com/sierra-research/acumen-sandbox && cd ./acumen-sandbox
+Tasks are stored in `tasks.jsonl` within each domain using the following schema:
+```json
+{
+  "id": "task_identifier",
+  "domain": "enterprise",
+  "goal": "Descriptive task goal",
+  "initial_state": {},
+  "available_tools": [],
+  "success_condition": {},
+  "optimal_steps": 5,
+  "difficulty": "1-3"
+}
 ```
 
-2. Install from source (which also installs required packages):
+## Adding New Tasks
+To add a new task, define its initial state context, list the available tools from the domain's `tools.py`, set the success condition validators, and append the JSON string to the domain's `tasks.jsonl` file.
 
-```bash
-pip install -e .
+## Usage Example
+
+```python
+from acumen_sandbox import AcumenSandbox, ErrorInjector, StepEfficiencyLogger
+
+sandbox = AcumenSandbox(domain="enterprise", task_id="example_task_1")
+result = sandbox.run(agent_strategy="tool-calling", model="sagea-model-identifier")
+
+print(f"Task completion: {result.completed}")
+print(f"Efficiency Ratio: {result.efficiency_ratio}")
 ```
-
-3. Set up your OpenAI / Anthropic / Google / Mistral / AnyScale API keys as environment variables.
-
-```bash
-OPENAI_API_KEY=...
-ANTHROPIC_API_KEY=...
-GOOGLE_API_KEY=...
-MISTRAL_API_KEY=...
-```
-
-## Run
-
-Run a tool-calling agent on the τ-retail environment:
-
-```bash
-python run.py --agent-strategy tool-calling --env retail --model gpt-4o --model-provider openai --user-model gpt-4o --user-model-provider openai --user-strategy llm --max-concurrency 10
-```
-
-Set max concurrency according to your API limit(s).
-
-To run specific tasks, use the `--task-ids` flag. For example:
-
-```bash
-python run.py --agent-strategy tool-calling --env retail --model gpt-4o --model-provider openai --user-model gpt-4o --user-model-provider openai --user-strategy llm --max-concurrency 10 --task-ids 2 4 6
-```
-
-This command will run only the tasks with IDs 2, 4, and 6.
-
-## User simulators
-
-By default, we use `gpt-4o` as the user simulator with strategy `llm`. You can use other models by setting the `--user-model` flag, or other strategies by setting the `--user-strategy` flag. For example, run a tool-calling agent with a claude user simulator:
-
-```bash
-python run.py --agent-strategy tool-calling --env retail --model gpt-4o --model-provider openai --max-concurrency 10 --user-model claude-3-5-sonnet-20240620 --user-model-provider anthropic --user-strategy llm
-```
-
-Other strategies:
-
-To run `react` user simulator:
-
-```bash
-python run.py --agent-strategy tool-calling --env retail --model gpt-4o --model-provider openai --max-concurrency 10 --user-model gpt-4o --user-model-provider openai --user-strategy react
-```
-
-Example of a `react` user response:
-
-```md
-Thought:
-I should provide my name and zip code as I wasn't given an email address to use.
-
-User Response:
-Sure, my name is Yusuf Rossi, and my zip code is 19122.
-```
-
-To run `verify` user simulator:
-
-```bash
-python run.py --agent-strategy tool-calling --env retail --model gpt-4o --model-provider openai --max-concurrency 10 --user-model gpt-4o --user-model-provider openai --user-strategy verify
-```
-
-This strategy uses a subsequent LLM verification step to check if the user simulator's response is satisfactory. If not, the user simulator will be prompted to generate a new response.
-
-To run `reflection` user simulator:
-
-```bash
-python run.py --agent-strategy tool-calling --env retail --model gpt-4o --model-provider openai --max-concurrency 10 --user-model gpt-4o --user-model-provider openai --user-strategy reflection
-```
-
-This strategy uses a subsequent LLM verification step to check if the user simulator's response is satisfactory. If not, the user simulator will be prompted to reflect on its response and generate a new response.
-
-## Auto error identification
-
-Often times, it is difficult and time consuming to manually identify specific error locations in trajectories as they can be long and the constraints can be complex. We have provided an auto error identification tool that can do the following:
-
-1. Fault assignment: determine the entity that is responsible for the fault (user, agent, environment)
-2. Fault type classification: classify the type of fault (goal_partially_completed, used_wrong_tool, used_wrong_tool_argument, took_unintended_action)
-
-Both of the labels are accompanied with a description.
-
-To run the auto error identification, run:
-
-```bash
-python auto_error_identification.py --env <airline/retail> --platform openai --results-path <the path to your results file here> --max-concurrency 16 --output-path test-auto-error-identification --max-num-failed-results 10
-```
-
-Please note that this feature utilizes an LLM, which may lead to inaccurate error identifications.
-
-*Notice: If an error is raised due to the structure of your results file, you may have to rerun the benchmark to produce a new results file. We have recently [rewritten](https://github.com/sierra-research/acumen-sandbox/commit/043b544371757ebb3762b3d02a6675dfe0c41798) the benchmark to be more type-safe and extensible.
-
-## Historical trajectories
-
-τ-bench might be expensive to run. We have provided a set of historical trajectories for the airline and retail environments in `./historical_trajectories`.
-
-If you would like to contribute your historical trajectories to this benchmark, please submit a PR!
-
-## License
-
-See `./LICENSE`.
 
 ## Contact
-
-Please submit issues or pull requests if you find problems with the benchmark.
-
-## Citation
-
-```bibtex
-@misc{yao2024tau,
-      title={$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains}, 
-      author={Shunyu Yao and Noah Shinn and Pedram Razavi and Karthik Narasimhan},
-      year={2024},
-      eprint={2406.12045},
-      archivePrefix={arXiv},
-      primaryClass={cs.AI},
-      url={https://arxiv.org/abs/2406.12045}, 
-}
-@misc{barres2025tau2,
-      title={$\tau^2$-Bench: Evaluating Conversational Agents in a Dual-Control Environment}, 
-      author={Victor Barres and Honghua Dong and Soham Ray and Xujie Si and Karthik Narasimhan},
-      year={2025},
-      eprint={2506.07982},
-      archivePrefix={arXiv},
-      primaryClass={cs.AI},
-      url={https://arxiv.org/abs/2506.07982}, 
-}
-```
+For more information, please visit [sagea.space](https://sagea.space).

@@ -1,5 +1,9 @@
 # ACUMEN Sandbox
 
+<p align="center">
+  <img src="logo.png" alt="ACUMEN Sandbox Logo" width="900" />
+</p>
+
 ACUMEN Sandbox is the agentic evaluation environment for the ACUMEN benchmark by SAGEA. This benchmark provides a safe and rigorous way to evaluate agent capabilities across multiple domains using comprehensive task specifications, mock APIs, and error injection capabilities.
 
 ## Domains

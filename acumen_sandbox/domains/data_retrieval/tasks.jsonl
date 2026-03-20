@@ -1,0 +1,1 @@
+{"id": "data_0", "domain": "data_retrieval", "goal": "Find all records matching 'anomaly' and export the results.", "initial_state": {}, "available_tools": ["search_index", "query_table", "aggregate_results", "filter_data", "export_results"], "success_condition": {}, "optimal_steps": 3, "difficulty": 2}

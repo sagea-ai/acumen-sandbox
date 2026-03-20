@@ -1,0 +1,1 @@
+{"id": "file_mgt_0", "domain": "file_management", "goal": "List all log files, compress them, and move to archive folder.", "initial_state": {}, "available_tools": ["list_files", "read_file", "write_file", "move_file", "compress_files", "get_metadata"], "success_condition": {}, "optimal_steps": 4, "difficulty": 2}

@@ -30,6 +30,8 @@ The `StepEfficiencyLogger` tracks all tool interactions. Once an agent concludes
 ### Evaluator and Scorer
 The environment utilizes an `evaluator.py` that handles agent interaction with tasks, validating success conditions upon completion. The `scorer.py` consolidates these results, outputting the comprehensive ACUMEN-A score based on the performance formula.
 
+> **ACUMEN-A scores are cross-tier.** All models are compared globally on agentic capability regardless of parameter count. Only ACUMEN-E efficiency scores are tier-normalized. See [acumen-eval](../acumen-eval/) for tier normalization implementation.
+
 ## Task Schema
 
 Tasks are stored in `tasks.jsonl` within each domain using the following schema:
